@@ -81,7 +81,7 @@ export async function exportStudentsToSpreadsheetAsync(
     "Emergency Contact Email": s.emergencyContactEmail ?? undefined,
     "Emergency Contact Address": s.emergencyContactAddress ?? undefined,
     "Name of School": s.schoolName ?? undefined,
-    "Year Level": calculateYearLevel(s.dateOfBirth)?.toString(),
+    "Year Level": calculateYearLevel(s.dateOfBirth) ?? undefined,
     "Teacher's Email": s.studentTeacher[0]?.email ?? undefined,
     "Teacher's Name (s)": s.studentTeacher[0]?.fullName ?? undefined,
   }));
