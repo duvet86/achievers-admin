@@ -65,7 +65,7 @@ export async function exportMentorsToSpreadsheetAsync(
     "Full Name": m.fullName,
     "Email address": m.email,
     "Additional email addresses (for intranet access)": m.additionalEmail ?? "",
-    Mobile: Number(m.mobile.replace(/\D/g, "")),
+    Mobile: Number(m.mobile),
     "Residential Address":
       m.addressStreet +
       " " +
@@ -92,10 +92,7 @@ export async function exportMentorsToSpreadsheetAsync(
     "Volunteer Agreement Complete":
       m.volunteerAgreementSignedOn !== undefined ? "Yes" : "No",
     "Emergency Contact Name": m.emergencyContactName ?? "",
-    "Emergency Contact Number": (m.emergencyContactNumber ?? "").replace(
-      /\D/g,
-      "",
-    ),
+    "Emergency Contact Number": m.emergencyContactNumber ?? "",
     "Emergency Contact Address": m.emergencyContactAddress ?? "",
     "Emergency Contact Relationship": m.emergencyContactRelationship ?? "",
     Occupation: m.eoIProfile?.occupation ?? "",
