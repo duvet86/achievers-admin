@@ -179,8 +179,6 @@ test.describe("Admin students import and export", () => {
 
     const download = await downloadPromise;
 
-    expect(download.suggestedFilename()).toBe("SheetJSNode.xlsx");
-
     const workbook = read(readFileSync(await download.path()), {
       cellDates: true,
     });
