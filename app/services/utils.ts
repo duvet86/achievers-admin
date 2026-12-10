@@ -133,48 +133,9 @@ export function calculateYearLevel(dateOfBirth: Date | null): number | null {
 
   const currentYear = new Date().getFullYear();
   const dateOfBirthYear = dateOfBirth.getFullYear();
+  const age = currentYear - dateOfBirthYear;
 
-  if (dateOfBirthYear + 17 <= currentYear) {
-    return 12;
-  }
-  if (dateOfBirthYear + 16 <= currentYear) {
-    return 11;
-  }
-  if (dateOfBirthYear + 15 <= currentYear) {
-    return 10;
-  }
-  if (dateOfBirthYear + 14 <= currentYear) {
-    return 9;
-  }
-  if (dateOfBirthYear + 13 <= currentYear) {
-    return 8;
-  }
-  if (dateOfBirthYear + 12 <= currentYear) {
-    return 7;
-  }
-  if (dateOfBirthYear + 11 <= currentYear) {
-    return 6;
-  }
-  if (dateOfBirthYear + 10 <= currentYear) {
-    return 5;
-  }
-  if (dateOfBirthYear + 9 <= currentYear) {
-    return 4;
-  }
-  if (dateOfBirthYear + 8 <= currentYear) {
-    return 3;
-  }
-  if (dateOfBirthYear + 7 <= currentYear) {
-    return 2;
-  }
-  if (dateOfBirthYear + 6 <= currentYear) {
-    return 1;
-  }
-  if (dateOfBirthYear + 5 <= currentYear) {
-    return 0;
-  }
-
-  return 12;
+  return Math.max(0, Math.min(age - 5, 12));
 }
 
 export function getPaginationRange(
