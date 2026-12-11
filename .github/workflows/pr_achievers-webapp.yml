@@ -119,7 +119,7 @@ jobs:
       DATABASE_NAME: "achievers-stg"
       DATABASE_USER: ${{ secrets.DATABASE_USER }}
       DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
-      ENABLE_SSL: "true"
+      DATABASE_SSL: "true"
 
     steps:
       - name: Checkout

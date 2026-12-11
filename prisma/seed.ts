@@ -1,6 +1,3 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import dayjs from "dayjs";
 import invariant from "tiny-invariant";
@@ -19,16 +16,8 @@ const adapter = new PrismaMariaDb({
   database: process.env.DATABASE_NAME,
   user: process.env.DATABASE_USER,
   password: process.env.DATABASE_PASSWORD,
-  ssl:
-    process.env.NODE_ENV === "production" || process.env.ENABLE_SSL
-      ? {
-          rejectUnauthorized: true,
-          ca: readFileSync(
-            resolve(process.cwd(), "prisma/DigiCertGlobalRootCA.crt.pem"),
-            "utf8",
-          ),
-        }
-      : undefined,
+  // TLS with server certificate verification (Node's bundled CA store).
+  ssl: process.env.DATABASE_SSL === "true",
 });
 
 const prisma = new PrismaClient({ adapter });
