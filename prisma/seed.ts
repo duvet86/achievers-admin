@@ -1,3 +1,5 @@
+import { inspect } from "node:util";
+
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 import dayjs from "dayjs";
 import invariant from "tiny-invariant";
@@ -356,7 +358,8 @@ async function seed() {
 
 seed()
   .catch((e) => {
-    console.error(e);
+    // Print the whole cause chain: driver errors (TLS, auth, DNS) are nested.
+    console.error(inspect(e, { depth: null }));
     process.exit(1);
   })
   .finally(() => {
