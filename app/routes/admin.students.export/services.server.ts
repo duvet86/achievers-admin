@@ -5,7 +5,6 @@ import { getStudentsAsync } from "../admin.students/services.server";
 import type { SpreadsheetStudent } from "~/models/spreadsheet";
 
 import { prisma } from "~/db.server";
-import { calculateYearLevel } from "~/services";
 import { addCollectionToSpreadsheet } from "~/services/.server";
 
 export async function exportStudentsToSpreadsheetAsync(
@@ -43,7 +42,7 @@ export async function exportStudentsToSpreadsheetAsync(
     studentsById.get(id)!,
   );
 
-  const spreadsheetMentors = orderedStudents.map<SpreadsheetStudent>((s) => ({
+  const spreadsheetStudents = orderedStudents.map<SpreadsheetStudent>((s) => ({
     "First Name": s.firstName,
     "Last Name": s.lastName,
     Chapter: s.chapter.name,
@@ -60,14 +59,14 @@ export async function exportStudentsToSpreadsheetAsync(
     "Parent/Guardian 1 Full name": s.guardian[0]?.fullName ?? undefined,
     "Parent/Guardian 1 Relationship": s.guardian[0]?.relationship ?? undefined,
     "Parent/Guardian 1 Phone": s.guardian[0]?.phone
-      ? Number(s.guardian[0].phone)
+      ? Number(s.guardian[0].phone.replace(/\D/g, ""))
       : undefined,
     "Parent/Guardian 1 Email": s.guardian[0]?.email ?? undefined,
     "Parent/Guardian 1 Address": s.guardian[0]?.address ?? undefined,
     "Parent/Guardian 2 Full name": s.guardian[1]?.fullName ?? undefined,
     "Parent/Guardian 2 Relationship": s.guardian[1]?.relationship ?? undefined,
     "Parent/Guardian 2 Phone": s.guardian[1]?.phone
-      ? Number(s.guardian[1].phone)
+      ? Number(s.guardian[1].phone.replace(/\D/g, ""))
       : undefined,
     "Parent/Guardian 2 Email": s.guardian[1]?.email ?? undefined,
     "Parent/Guardian 2 Address": s.guardian[1]?.address ?? undefined,
@@ -76,15 +75,15 @@ export async function exportStudentsToSpreadsheetAsync(
       s.emergencyContactRelationship ?? undefined,
     "Emergency Contact Phone":
       s.emergencyContactPhone != null
-        ? Number(s.emergencyContactPhone)
+        ? Number(s.emergencyContactPhone.replace(/\D/g, ""))
         : undefined,
     "Emergency Contact Email": s.emergencyContactEmail ?? undefined,
     "Emergency Contact Address": s.emergencyContactAddress ?? undefined,
     "Name of School": s.schoolName ?? undefined,
-    "Year Level": calculateYearLevel(s.dateOfBirth) ?? undefined,
+    "Year Level": s.yearLevel ?? undefined,
     "Teacher's Email": s.studentTeacher[0]?.email ?? undefined,
     "Teacher's Name (s)": s.studentTeacher[0]?.fullName ?? undefined,
   }));
 
-  return addCollectionToSpreadsheet(spreadsheetMentors);
+  return addCollectionToSpreadsheet(spreadsheetStudents);
 }
