@@ -183,7 +183,7 @@ export default function Index({
                   />
                 </th>
                 <th align="left" className="hidden sm:table-cell">
-                  Year Level (* calculated based on date of birth)
+                  Year Level
                 </th>
                 <th align="left">
                   <TableHeaderSort
