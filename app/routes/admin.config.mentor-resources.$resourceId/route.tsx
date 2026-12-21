@@ -231,7 +231,7 @@ export default function Index({
 
                       <Textarea
                         placeholder="Description"
-                        maxLength={191}
+                        maxLength={1000}
                         name={`resource[${index}]['description']`}
                         defaultValue={description ?? ""}
                       />
