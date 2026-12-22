@@ -10,6 +10,13 @@ export async function getMentorResourcesAsync() {
     select: {
       id: true,
       label: true,
+      volunteerResource: {
+        select: {
+          id: true,
+          label: true,
+          url: true,
+        },
+      },
       _count: {
         select: {
           volunteerResource: true,

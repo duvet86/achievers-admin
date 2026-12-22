@@ -82,7 +82,7 @@ test.describe("Admin config", () => {
       ),
     ).toBeVisible();
 
-    for (const name of ["Order", "Title", "Count Resources"]) {
+    for (const name of ["Order", "Title", "Action"]) {
       await expect(page.getByRole("columnheader", { name })).toBeVisible();
     }
   });
