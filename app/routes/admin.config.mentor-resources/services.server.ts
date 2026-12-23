@@ -16,6 +16,9 @@ export async function getMentorResourcesAsync() {
           label: true,
           url: true,
         },
+        orderBy: {
+          order: "asc",
+        },
       },
       _count: {
         select: {

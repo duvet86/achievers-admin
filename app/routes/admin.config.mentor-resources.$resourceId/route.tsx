@@ -1,13 +1,14 @@
 import type { Route } from "./+types/route";
 import type { ResourceCommand } from "./services.server";
 
-import { redirect, useFetcher } from "react-router";
-import { useRef, useState } from "react";
+import { useFetcher, useNavigate } from "react-router";
+import { useEffect, useRef, useState } from "react";
 import { BinHalf, FloppyDisk, LineSpace, Plus } from "iconoir-react";
 
 import { trackException } from "~/services/.server";
 import { isStringNullOrEmpty } from "~/services";
 import { Message, Textarea, Title } from "~/components";
+import { Prisma } from "~/prisma/client";
 
 import {
   getMentorResourceByIdAsync,
@@ -49,12 +50,23 @@ export async function action({ request, params }: Route.ActionArgs) {
       jsonData,
     );
     if (params.resourceId === "new") {
-      return redirect(`/admin/config/mentor-resources/${id}`);
+      // A fetcher does not follow redirects in the main UI. Return the new id
+      // and let the component navigate so the new record's edit page opens.
+      return { successMessage: "Success", newId: id };
     }
   } catch (e) {
     trackException(e);
+    if (
+      e instanceof Prisma.PrismaClientKnownRequestError &&
+      e.code === "P2002"
+    ) {
+      return {
+        errorMessage:
+          'A resource with that "label / link" combination, or a category with that label, already exists. Please choose different values.',
+      };
+    }
     return {
-      errorMessage: `Category label "${jsonData.label}" already exists. Please choose a different label.`,
+      errorMessage: "Something went wrong while saving. Please try again.",
     };
   }
 
@@ -67,9 +79,32 @@ export default function Index({
   const { Form, submit, state, data } = useFetcher<{
     successMessage: string;
     errorMessage: string;
+    newId?: number;
   }>();
-  const [resource, setResource] = useState(volunteerResource);
+  const navigate = useNavigate();
+  // New (unsaved) links have id 0. Give each a unique negative temp id so
+  // React keys are unique and the server's upsert (create branch) still works.
+  const nextTempIdRef = useRef(-1);
+  const [resource, setResource] = useState(() => ({
+    ...volunteerResource,
+    volunteerResource: volunteerResource.volunteerResource.map((item) =>
+      item.id > 0 ? item : { ...item, id: nextTempIdRef.current-- },
+    ),
+  }));
+  const [showSaveMessage, setShowSaveMessage] = useState(false);
   const draggingRowIndexRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (data?.successMessage) {
+      setShowSaveMessage(false);
+    }
+  }, [data?.successMessage]);
+
+  useEffect(() => {
+    if (data?.newId) {
+      void navigate(`/admin/config/mentor-resources/${data.newId}`);
+    }
+  }, [data?.newId, navigate]);
 
   const onDragStart = (e: React.DragEvent<HTMLLIElement>, index: number) => {
     draggingRowIndexRef.current = index;
@@ -135,6 +170,7 @@ export default function Index({
       ...prev,
       volunteerResource: prev.volunteerResource.filter((_, i) => i !== index),
     }));
+    setShowSaveMessage(true);
   };
 
   const onAddNewBtnClick = () => {
@@ -143,7 +179,7 @@ export default function Index({
       volunteerResource: [
         ...prev.volunteerResource,
         {
-          id: 0,
+          id: nextTempIdRef.current--,
           label: "",
           url: "",
           description: "",
@@ -164,6 +200,17 @@ export default function Index({
           errorMessage={data?.errorMessage}
         />
       </div>
+
+      {showSaveMessage && (
+        <div
+          className="border-warning bg-warning/10 mt-4 flex items-center gap-3 rounded-lg border p-3 text-sm"
+          role="alert"
+        >
+          <span className="badge badge-warning">Unsaved changes</span>
+          Items were removed. Click <span className="font-bold">Save</span> to
+          make your changes permanent.
+        </div>
+      )}
 
       <Form onSubmit={onFormSubmit}>
         <fieldset disabled={state !== "idle"}>
